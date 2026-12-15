@@ -1,5 +1,5 @@
-MODULE = rtl/alu
-TB = tb/alu_tb
+MODULE = alu
+TB = alu_tb
 SIM = alu_sim
 
 .PHONY: all compile test clean
