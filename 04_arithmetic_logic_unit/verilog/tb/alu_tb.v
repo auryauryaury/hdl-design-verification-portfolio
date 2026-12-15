@@ -57,7 +57,7 @@ module alu_tb;
 						 test_a, test_b, test_opcode);
 				$display("	Expected:	result=%h Z=%b N=%b",
 						 expected_result, expected_zero, expected_negative);
-				$display(" Actual:		result=%h Z=&b N=%b",
+				$display(" Actual:		result=%h Z=%b N=%b",
 						 result, zero, negative);
 
 			end
@@ -82,11 +82,11 @@ module alu_tb;
 		check_alu(8'h05, 8'h03, 4'h0,
 				  8'h08, 1'b0, 1'b0);
 
-		// 0xFF + 0x01 = 0x00 (overflow)
+		// 0xFF + 0x01 = 0x00 (unsigned carry)
 		check_alu(8'hFF, 8'h01, 4'h0,
 				  8'h00, 1'b1, 1'b0);
 
-		// 0x7F + 0x01 = 0x80 (negative result)
+		// 0x7F + 0x01 = 0x80 (signed overflow)
 		check_alu(8'h7F, 8'h01, 4'h0,
 				  8'h80, 1'b0, 1'b1);
 
@@ -126,7 +126,7 @@ module alu_tb;
 		check_alu(8'h40, 8'h01, 4'h6,
 				  8'h80, 1'b0, 1'b1);
 
-		// 0x80 << 1 = 0x00 (overflow)
+		// 0x80 << 1 = 0x00 (MSB shifted out)
 		check_alu(8'h80, 8'h01, 4'h6,
 				  8'h00, 1'b1, 1'b0);
 
@@ -157,7 +157,11 @@ module alu_tb;
 		end
 		$display("===============================\n");
 
-		$finish;
+		if (errors != 0) begin
+			$fatal("ALU verification failed with %0d errors.", errors);
+		end else begin
+			$finish;
+		end
 	end
 
 endmodule
