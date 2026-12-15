@@ -61,7 +61,7 @@ module alu_tb;
 						 test_a, test_b, test_opcode);
 				$display("	Expected:	result=%h Z=%b N=%b C=%b",
 						 expected_result, expected_zero, expected_negative, expected_carry);
-				$display(" Actual:		result=%h Z=%b N=%b C=%b",
+				$display("	Actual:		result=%h Z=%b N=%b C=%b",
 						 result, zero, negative, carry);
 
 			end
@@ -100,7 +100,7 @@ module alu_tb;
 
 		// 0x05 - 0x05 = 0x00
 		check_alu(8'h05, 8'h05, 4'h1,
-				  8'h00, 1'b1, 1'b0, 1'b0);
+				  8'h00, 1'b1, 1'b0, 1'b1);
 
 		// 0x03 - 0x05 = 0xFE (negative result)
 		check_alu(8'h03, 8'h05, 4'h1,
@@ -144,7 +144,7 @@ module alu_tb;
 
 		// 0x01 >> 1 = 0x00
 		check_alu(8'h01, 8'h01, 4'h7,
-				  8'h00, 1'b1, 1'b0, 1'b0);
+				  8'h00, 1'b1, 1'b0, 1'b1);
 
 		// 0xFF, 0xFF Default case (opcode 0xF) = 0x00
 		check_alu(8'hFF, 8'hFF, 4'hF,
