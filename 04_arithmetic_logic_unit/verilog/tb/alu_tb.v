@@ -10,6 +10,7 @@ module alu_tb;
 	wire [7:0] result;
 	wire zero;
 	wire negative;
+	wire carry;
 
 	// declare verification variables
 	integer tests;
@@ -22,7 +23,8 @@ module alu_tb;
 		.opcode(opcode),
 		.result(result),
 		.zero(zero),
-		.negative(negative)
+		.negative(negative),
+		.carry(carry)
 	);
 
 	task check_alu;
@@ -32,6 +34,7 @@ module alu_tb;
 		input [7:0] expected_result;
 		input expected_zero;
 		input expected_negative;
+		input expected_carry;
 
 		begin
 
@@ -46,7 +49,8 @@ module alu_tb;
 			// compare all three outputs
 			if ((result !== expected_result) ||
 				(zero !== expected_zero) ||
-				(negative !== expected_negative)
+				(negative !== expected_negative) ||
+				(carry !== expected_carry)
 			   ) begin
 
 				// increment error counter
@@ -55,10 +59,10 @@ module alu_tb;
 				// display failure diagnostic
 				$display("FAIL: a=%h b=%h opcode=%h",
 						 test_a, test_b, test_opcode);
-				$display("	Expected:	result=%h Z=%b N=%b",
-						 expected_result, expected_zero, expected_negative);
-				$display(" Actual:		result=%h Z=%b N=%b",
-						 result, zero, negative);
+				$display("	Expected:	result=%h Z=%b N=%b C=%b",
+						 expected_result, expected_zero, expected_negative, expected_carry);
+				$display(" Actual:		result=%h Z=%b N=%b C=%b",
+						 result, zero, negative, carry);
 
 			end
 
@@ -80,67 +84,73 @@ module alu_tb;
 
 		// 0x05 + 0x03 = 0x08
 		check_alu(8'h05, 8'h03, 4'h0,
-				  8'h08, 1'b0, 1'b0);
+				  8'h08, 1'b0, 1'b0, 1'b0);
 
 		// 0xFF + 0x01 = 0x00 (unsigned carry)
 		check_alu(8'hFF, 8'h01, 4'h0,
-				  8'h00, 1'b1, 1'b0);
+				  8'h00, 1'b1, 1'b0, 1'b1);
 
 		// 0x7F + 0x01 = 0x80 (signed overflow)
 		check_alu(8'h7F, 8'h01, 4'h0,
-				  8'h80, 1'b0, 1'b1);
+				  8'h80, 1'b0, 1'b1, 1'b0);
+
+		// 0xFF + 0xFF = 0xFE (unsigned carry)
+		check_alu(8'hFF, 8'hFF, 4'h0,
+				  8'hFE, 1'b0, 1'b1, 1'b1);
 
 		// 0x05 - 0x05 = 0x00
 		check_alu(8'h05, 8'h05, 4'h1,
-				  8'h00, 1'b1, 1'b0);
+				  8'h00, 1'b1, 1'b0, 1'b0);
 
 		// 0x03 - 0x05 = 0xFE (negative result)
 		check_alu(8'h03, 8'h05, 4'h1,
-				  8'hFE, 1'b0, 1'b1);
+				  8'hFE, 1'b0, 1'b1, 1'b0);
 
 		// 0xAA & 0x55 = 0x00
 		check_alu(8'hAA, 8'h55, 4'h2,
-				  8'h00, 1'b1, 1'b0);
+				  8'h00, 1'b1, 1'b0, 1'b0);
 
 		// 0xAA | 0x55 = 0xFF
 		check_alu(8'hAA, 8'h55, 4'h3,
-				  8'hFF, 1'b0, 1'b1);
+				  8'hFF, 1'b0, 1'b1, 1'b0);
 
 		// 0xAA ^ 0xAA = 0x00
 		check_alu(8'hAA, 8'hAA, 4'h4,
-				  8'h00, 1'b1, 1'b0);
+				  8'h00, 1'b1, 1'b0, 1'b0);
 
 		// 0xAA ^ 0x55 = 0xFF
 		check_alu(8'hAA, 8'h55, 4'h4,
-				  8'hFF, 1'b0, 1'b1);
+				  8'hFF, 1'b0, 1'b1, 1'b0);
 
 		// 0x00 ~ 0x00 = 0xFF
 		check_alu(8'h00, 8'h00, 4'h5,
-				  8'hFF, 1'b0, 1'b1);
+				  8'hFF, 1'b0, 1'b1, 1'b0);
 
 		// 0xFF ~ 0xFF = 0x00
 		check_alu(8'hFF, 8'hFF, 4'h5,
-				  8'h00, 1'b1, 1'b0);
+				  8'h00, 1'b1, 1'b0, 1'b0);
 
 		// 0x40 << 1 = 0x80
 		check_alu(8'h40, 8'h01, 4'h6,
-				  8'h80, 1'b0, 1'b1);
+				  8'h80, 1'b0, 1'b1, 1'b0);
 
 		// 0x80 << 1 = 0x00 (MSB shifted out)
 		check_alu(8'h80, 8'h01, 4'h6,
-				  8'h00, 1'b1, 1'b0);
+				  8'h00, 1'b1, 1'b0, 1'b1);
 
 		// 0x80 >> 1 = 0x40
 		check_alu(8'h80, 8'h01, 4'h7,
-				  8'h40, 1'b0, 1'b0);
+				  8'h40, 1'b0, 1'b0, 1'b0);
 
 		// 0x01 >> 1 = 0x00
 		check_alu(8'h01, 8'h01, 4'h7,
-				  8'h00, 1'b1, 1'b0);
+				  8'h00, 1'b1, 1'b0, 1'b0);
 
 		// 0xFF, 0xFF Default case (opcode 0xF) = 0x00
 		check_alu(8'hFF, 8'hFF, 4'hF,
-				  8'h00, 1'b1, 1'b0);
+				  8'h00, 1'b1, 1'b0, 1'b0);
+
+
 
 		// print verification summary
 		$display("\n===============================");
