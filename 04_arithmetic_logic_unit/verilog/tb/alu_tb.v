@@ -75,6 +75,8 @@ module alu_tb;
 		$dumpvars(0, alu_tb);
 
 		// initialize counters
+		tests = 0;
+		errors = 0;
 
 		// 0x05 + 0x03 = 0x08
 		check_alu(8'h05, 8'h03, 4'h0,
