@@ -106,9 +106,25 @@ module alu_tb;
 		check_alu(8'h03, 8'h05, 4'h1,
 				  8'hFE, 1'b0, 1'b1, 1'b0);
 
+		// 0xFF - 0x00 = 0xFF
+		check_alu(8'hFF, 8'h00, 4'h1,
+				  8'hFF, 1'b0, 1'b1, 1'b1);
+
+		// 0x00 - 0xFF = 0x01 (unsigned carry)
+		check_alu(8'h00, 8'hFF, 4'h1,
+				  8'h01, 1'b0, 1'b0, 1'b0);
+
+		// 0x00 - 0x00 = 0x00
+		check_alu(8'h00, 8'h00, 4'h1,
+				  8'h00, 1'b1, 1'b0, 1'b1);
+
 		// 0xAA & 0x55 = 0x00
 		check_alu(8'hAA, 8'h55, 4'h2,
 				  8'h00, 1'b1, 1'b0, 1'b0);
+
+		// 0xFF & 0xFF = 0xFF
+		check_alu(8'hFF, 8'hFF, 4'h2,
+				  8'hFF, 1'b0, 1'b1, 1'b0);
 
 		// 0xAA | 0x55 = 0xFF
 		check_alu(8'hAA, 8'h55, 4'h3,
@@ -130,6 +146,10 @@ module alu_tb;
 		check_alu(8'hFF, 8'hFF, 4'h5,
 				  8'h00, 1'b1, 1'b0, 1'b0);
 
+		// 0x00 ~ 0x00 = 0xFF
+		check_alu(8'h00, 8'h00, 4'h5,
+				  8'hFF, 1'b0, 1'b1, 1'b0);
+
 		// 0x40 << 1 = 0x80
 		check_alu(8'h40, 8'h01, 4'h6,
 				  8'h80, 1'b0, 1'b1, 1'b0);
@@ -137,6 +157,10 @@ module alu_tb;
 		// 0x80 << 1 = 0x00 (MSB shifted out)
 		check_alu(8'h80, 8'h01, 4'h6,
 				  8'h00, 1'b1, 1'b0, 1'b1);
+		
+		// 0xFF << 1 = 0xFE (MSB shifted out)
+		check_alu(8'hFF, 8'h01, 4'h6,
+				  8'hFE, 1'b0, 1'b1, 1'b1);
 
 		// 0x80 >> 1 = 0x40
 		check_alu(8'h80, 8'h01, 4'h7,
@@ -149,7 +173,6 @@ module alu_tb;
 		// 0xFF, 0xFF Default case (opcode 0xF) = 0x00
 		check_alu(8'hFF, 8'hFF, 4'hF,
 				  8'h00, 1'b1, 1'b0, 1'b0);
-
 
 
 		// print verification summary
