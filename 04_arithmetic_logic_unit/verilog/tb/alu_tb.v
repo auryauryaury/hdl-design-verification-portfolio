@@ -168,7 +168,7 @@ module alu_tb;
 		$display("===============================\n");
 
 		if (errors != 0) begin
-			$fatal("ALU verification failed with %0d errors.", errors);
+			$fatal(1, "ALU verification failed with %0d errors.", errors);
 		end else begin
 			$finish;
 		end
