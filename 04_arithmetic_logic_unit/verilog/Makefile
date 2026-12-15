@@ -7,7 +7,7 @@ SIM = alu_sim
 all: test
 
 compile:
-	iverilog -Wall -o $(SIM) -s $(TB) rtl/$(MODULE).v tb/$(TB).v
+	iverilog -g2012 -Wall -o $(SIM) -s $(TB) rtl/$(MODULE).v tb/$(TB).v
 
 test: compile
 	vvp $(SIM)
