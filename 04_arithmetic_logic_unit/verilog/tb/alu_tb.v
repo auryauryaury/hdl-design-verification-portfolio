@@ -4,10 +4,26 @@
 module alu_tb;
 
 	// declare DUT input and output signals
+	reg [7:0] a;
+	reg [7:0] b;
+	reg [3:0] opcode;
+	wire [7:0] result;
+	wire zero;
+	wire negative;
 
 	// declare verification variables
+	integer tests;
+	integer errors;
 
 	// instantiate DUT
+	alu dut (
+		.a(a),
+		.b(b),
+		.opcode(opcode),
+		.result(result),
+		.zero(zero),
+		.negative(negative)
+	);
 
 	task check_alu;
 		input [7:0] test_a;
@@ -19,7 +35,35 @@ module alu_tb;
 
 		begin
 
-			// implement reusable test procedure
+			// assign DUT inputs
+			a = test_a;
+			b = test_b;
+			opcode = test_opcode;
+
+			// wait 10 ns
+			#10;
+
+			// compare all three outputs
+			if ((result !== expected_result) ||
+				(zero !== expected_zero) ||
+				(negative !== expected_negative)
+			   ) begin
+
+				// increment error counter
+				errors = errors + 1;
+
+				// display failure diagnostic
+				$display("FAIL: a=%h b=%h opcode=%h",
+						 test_a, test_b, test_opcode);
+				$display("	Expected:	result=%h Z=%b N=%b",
+						 expected_result, expected_zero, expected_negative);
+				$display(" Actual:		result=%h Z=&b N=%b",
+						 result, zero, negative);
+
+			end
+
+			// increment test counter
+			tests = tests + 1;
 
 		end
 	endtask
@@ -27,6 +71,8 @@ module alu_tb;
 	initial begin
 
 		// configure waveform generation
+		$dumpfile("alu.vcd");
+		$dumpvars(0, alu_tb);
 
 		// initialize counters
 
