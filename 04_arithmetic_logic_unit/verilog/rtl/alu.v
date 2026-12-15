@@ -19,7 +19,7 @@ module alu (
 	output reg carry
 );
 
-	reg [8:0] temp // temporary result with carry bit
+	reg [8:0] temp; // temporary result with carry bit
 
 
 	always @(*) begin
