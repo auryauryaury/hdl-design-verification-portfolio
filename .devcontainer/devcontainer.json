@@ -1,0 +1,18 @@
+{
+    "name": "HDL Development Environment",
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+
+    "postCreateCommand": "sudo apt-get update && sudo apt-get install -y iverilog ghdl make",
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "mshr-h.VerilogHDL"
+            ],
+            "settings": {
+                "editor.tabSize": 4,
+                "editor.insertSpaces": true
+            }
+        }
+    }
+}
