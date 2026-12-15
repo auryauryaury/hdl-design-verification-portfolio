@@ -76,13 +76,84 @@ module alu_tb;
 
 		// initialize counters
 
-		// execute targeted test cases
+		// 0x05 + 0x03 = 0x08
 		check_alu(8'h05, 8'h03, 4'h0,
 				  8'h08, 1'b0, 1'b0);
 
-		// remaining 15 test cases
+		// 0xFF + 0x01 = 0x00 (overflow)
+		check_alu(8'hFF, 8'h01, 4'h0,
+				  8'h00, 1'b1, 1'b0);
+
+		// 0x7F + 0x01 = 0x80 (negative result)
+		check_alu(8'h7F, 8'h01, 4'h0,
+				  8'h80, 1'b0, 1'b1);
+
+		// 0x05 - 0x05 = 0x00
+		check_alu(8'h05, 8'h05, 4'h1,
+				  8'h00, 1'b1, 1'b0);
+
+		// 0x03 - 0x05 = 0xFE (negative result)
+		check_alu(8'h03, 8'h05, 4'h1,
+				  8'hFE, 1'b0, 1'b1);
+
+		// 0xAA & 0x55 = 0x00
+		check_alu(8'hAA, 8'h55, 4'h2,
+				  8'h00, 1'b1, 1'b0);
+
+		// 0xAA | 0x55 = 0xFF
+		check_alu(8'hAA, 8'h55, 4'h3,
+				  8'hFF, 1'b0, 1'b1);
+
+		// 0xAA ^ 0xAA = 0x00
+		check_alu(8'hAA, 8'hAA, 4'h4,
+				  8'h00, 1'b1, 1'b0);
+
+		// 0xAA ^ 0x55 = 0xFF
+		check_alu(8'hAA, 8'h55, 4'h4,
+				  8'hFF, 1'b0, 1'b1);
+
+		// 0x00 ~ 0x00 = 0xFF
+		check_alu(8'h00, 8'h00, 4'h5,
+				  8'hFF, 1'b0, 1'b1);
+
+		// 0xFF ~ 0xFF = 0x00
+		check_alu(8'hFF, 8'hFF, 4'h5,
+				  8'h00, 1'b1, 1'b0);
+
+		// 0x40 << 1 = 0x80
+		check_alu(8'h40, 8'h01, 4'h6,
+				  8'h80, 1'b0, 1'b1);
+
+		// 0x80 << 1 = 0x00 (overflow)
+		check_alu(8'h80, 8'h01, 4'h6,
+				  8'h00, 1'b1, 1'b0);
+
+		// 0x80 >> 1 = 0x40
+		check_alu(8'h80, 8'h01, 4'h7,
+				  8'h40, 1'b0, 1'b0);
+
+		// 0x01 >> 1 = 0x00
+		check_alu(8'h01, 8'h01, 4'h7,
+				  8'h00, 1'b1, 1'b0);
+
+		// 0xFF, 0xFF Default case (opcode 0xF) = 0x00
+		check_alu(8'hFF, 8'hFF, 4'hF,
+				  8'h00, 1'b1, 1'b0);
 
 		// print verification summary
+		$display("\n===============================");
+		$display("ALU Verification Summary");
+		$display("===============================");
+		$display("Total tests: %0d", tests);
+		$display("Passed:	%0d", tests - errors);
+		$display("Failed:	%0d", errors);
+		$write("Result:");
+		if (errors == 0) begin
+			$display(" PASS");
+		end else begin
+			$display(" FAIL");
+		end
+		$display("===============================\n");
 
 		$finish;
 	end
