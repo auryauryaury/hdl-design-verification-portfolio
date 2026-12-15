@@ -2,7 +2,7 @@
     "name": "HDL Development Environment",
     "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
 
-    "postCreateCommand": "sudo apt-get update && sudo apt-get install -y iverilog ghdl make",
+    "postCreateCommand": "sudo apt-get update && sudo apt-get install -y iverilog ghdl make git-lfs",
 
     "customizations": {
         "vscode": {
